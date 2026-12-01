@@ -1,4 +1,6 @@
+import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import "@testing-library/jest-dom";
 import Register from "./Register";
 
 jest.mock("./api", () => ({
@@ -18,57 +20,75 @@ describe("Register", () => {
     jest.clearAllMocks();
   });
 
-  test("shows error when passwords do not match", () => {
+  test("shows error when passwords do not match", async () => {
     render(<Register />);
+
+    fireEvent.change(
+      screen.getByPlaceholderText("Email"),
+      {
+        target: { value: "test@test.com" },
+      }
+    );
 
     fireEvent.change(
       screen.getByPlaceholderText("Password"),
       {
-        target: { value: "Password123!" },
+        target: { value: "Password123!!" },
       }
     );
 
     fireEvent.change(
       screen.getByPlaceholderText("Confirm Password"),
       {
-        target: { value: "Different123!" },
+        target: { value: "Different123!!" },
       }
     );
 
     fireEvent.click(
-      screen.getByText("Create account")
+      screen.getByRole("button", {
+        name: /create account/i,
+      })
     );
 
     expect(
-      screen.getByText(
-        "Passwords do not match."
-      )
+      await screen.findByText(/passwords do not match/i)
     ).toBeInTheDocument();
   });
 
-  test("shows error when password is weak", () => {
+  test("shows error when password is weak", async () => {
     render(<Register />);
+
+    fireEvent.change(
+      screen.getByPlaceholderText("Email"),
+      {
+        target: { value: "test@test.com" },
+      }
+    );
 
     fireEvent.change(
       screen.getByPlaceholderText("Password"),
       {
-        target: { value: "weak" },
+        target: { value: "weakpass" },
       }
     );
 
     fireEvent.change(
       screen.getByPlaceholderText("Confirm Password"),
       {
-        target: { value: "weak" },
+        target: { value: "weakpass" },
       }
     );
 
     fireEvent.click(
-      screen.getByText("Create account")
+      screen.getByRole("button", {
+        name: /create account/i,
+      })
     );
 
     expect(
-      screen.getByText(/Password must be at least 12 characters/i)
+      await screen.findByText(
+        /password must be at least 12 characters/i
+      )
     ).toBeInTheDocument();
   });
 
@@ -101,13 +121,26 @@ describe("Register", () => {
     );
 
     fireEvent.click(
-      screen.getByText("Create account")
+      screen.getByRole("button", {
+        name: /create account/i,
+      })
     );
 
-    await waitFor(() => {
-      expect(
-        screen.getByText(/Account created as the admin/)
-      ).toBeInTheDocument();
-    });
+    expect(
+      await screen.findByText(
+        /account created as the admin/i
+      )
+    ).toBeInTheDocument();
+
+    expect(apiFetch).toHaveBeenCalledWith(
+      "/api/auth/register",
+      {
+        method: "POST",
+        body: {
+          email: "admin@test.com",
+          password: "Password123!!",
+        },
+      }
+    );
   });
 });
