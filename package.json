@@ -1,0 +1,10 @@
+{
+  "devDependencies": {
+    "jest": "^30.5.2"
+  },
+
+  "scripts": {
+    "test": "jest"
+  },
+  "type": "module"
+}

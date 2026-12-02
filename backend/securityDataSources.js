@@ -19,6 +19,7 @@ class SecurityDataSource {
   async deviceAction(_deviceId, _action) { throw new Error("deviceAction() not implemented"); }
   async updateAlert(_alertId, _changes) { throw new Error("updateAlert() not implemented"); }
 }
+
 // Every read method must be overridden by a concrete data source
 READS.forEach((name) => {
   SecurityDataSource.prototype[name] = async function () {
