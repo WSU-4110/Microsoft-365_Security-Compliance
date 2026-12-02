@@ -369,6 +369,8 @@ class MockDataSource extends SecurityDataSource {
 
   async deviceAction(deviceId, action) {
     const device = this.find(this.tenant.devices, deviceId, "Device");
+    // Check the action first so a bad action doesn't change the device
+    if (!DEVICE_ACTION_PATHS[action]) throw new Error(`Unknown device action: ${action}`);
     const now = new Date().toISOString();
     device.lastAction = { action, at: now };
     if (action === "sync") device.lastSync = now;
@@ -377,7 +379,6 @@ class MockDataSource extends SecurityDataSource {
       return { location: device.location };
     }
     if (action === "retire" || action === "wipe") device.state = action === "wipe" ? "wiped" : "retired";
-    if (!DEVICE_ACTION_PATHS[action]) throw new Error(`Unknown device action: ${action}`);
     return { queued: true };
   }
 
