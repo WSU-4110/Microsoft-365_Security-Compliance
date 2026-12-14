@@ -1,0 +1,86 @@
+@startuml
+
+package "Authentication" {
+
+    class App <<Controller>> {
+        - session
+        + handleLogin()
+        + handleLogout()
+        + guard()
+    }
+
+    class Login <<Component>> {
+        - email
+        - password
+        - error
+        - loading
+        + handleSubmit()
+    }
+
+    class Register <<Component>> {
+        - email
+        - password
+        - confirmPassword
+        - message
+        + validatePassword()
+        + handleRegister()
+    }
+}
+
+package "Service Layer" {
+
+    class api <<Facade>> {
+        + apiFetch()
+    }
+}
+
+package "Dashboard" {
+
+    class Layout <<Component>>
+
+    class PortfolioPage
+    class ActivityPage
+    class SettingsPage
+
+    class OverviewPage
+    class AlertsPage
+    class SignInsPage
+    class IdentityPage
+    class DevicesPage
+    class EmailPage
+    class CompliancePage
+    class LicensesPage
+    class ReportsPage
+    class ResponsePage
+
+    class ReportPrint
+}
+
+App --> Login
+App --> Register
+App --> Layout
+
+Login ..> api
+Register ..> api
+
+Login --> App : authenticate
+Layout --> App : logout
+
+Layout *-- PortfolioPage
+Layout *-- ActivityPage
+Layout *-- SettingsPage
+
+Layout *-- OverviewPage
+Layout *-- AlertsPage
+Layout *-- SignInsPage
+Layout *-- IdentityPage
+Layout *-- DevicesPage
+Layout *-- EmailPage
+Layout *-- CompliancePage
+Layout *-- LicensesPage
+Layout *-- ReportsPage
+Layout *-- ResponsePage
+
+App --> ReportPrint
+
+@enduml

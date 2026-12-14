@@ -1,0 +1,48 @@
+# Lab Assignment 6: CI with GitHub Actions
+# Runs on every push to main and on every pull request.
+# backend:  npm ci, then npm test (Jest, backend/tests: Jad, Omm and the team's API and scan tests)
+# frontend: npm ci, then npm test (Jest + jsdom: Katherine's Login, Register and api tests), then the Vite build
+# backend/PostgresStore.test.js is left out of this run (see backend/package.json "jest"):
+# it needs a live PostgreSQL database, and the assignment says such a test is not a unit test.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Install
+        run: npm ci
+      - name: Unit tests
+        run: npm test -- --verbose
+        env:
+          USE_MOCK_DATA: "true"
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/Microsoft-365
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Install
+        run: npm ci
+      - name: Unit tests
+        run: npm test -- --verbose
+      - name: Build
+        run: npm run build

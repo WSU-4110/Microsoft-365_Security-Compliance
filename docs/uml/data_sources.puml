@@ -1,0 +1,55 @@
+@startuml data_sources
+' Jad Sammoudi: where the backend gets each client's data (Strategy pattern)
+' Code: backend/securityDataSources.js and backend/tenants.js
+
+title Data sources: Strategy pattern
+
+class TenantRegistry {
+  + mock : boolean
+  + clients : list
+  + list()
+  + get(id)
+}
+
+abstract class SecurityDataSource <<interface>> {
+  + getSecureScore()
+  + getUsers()
+  + getManagedDevices()
+  + getSignIns()
+  + getAlerts()
+  + setAccountEnabled(userId, enabled)
+  + deviceAction(deviceId, action)
+  + updateAlert(alertId, changes)
+}
+
+class GraphDataSource {
+  - tenantId
+  - clientId
+  - clientSecret
+  - token
+  + getToken()
+  + graphRequest(method, path, body)
+  + graphGet(path, all, maxItems)
+}
+
+class MockDataSource {
+  + profile
+  + tenant
+  + copy(value)
+  + find(list, id, label)
+}
+
+class ScanService <<module>> {
+  + runScan(dataSource)
+}
+
+TenantRegistry o--> "1..*" SecurityDataSource : one per client
+SecurityDataSource <|-- GraphDataSource
+SecurityDataSource <|-- MockDataSource
+ScanService ..> SecurityDataSource : reads through
+
+note right of TenantRegistry
+  USE_MOCK_DATA=true  -> MockDataSource
+  otherwise           -> GraphDataSource
+end note
+@enduml
