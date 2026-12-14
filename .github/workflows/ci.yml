@@ -1,7 +1,9 @@
 # Lab Assignment 6: CI with GitHub Actions
-# Runs on every push to main and on every pull request into main.
-# Backend: installs packages and runs the Jest unit tests in backend/tests.
-# Frontend: installs packages and checks that the Vite build works.
+# Runs on every push to main and on every pull request.
+# backend:  npm ci, then npm test (Jest, backend/tests: Jad, Omm and the team's API and scan tests)
+# frontend: npm ci, then npm test (Jest + jsdom: Katherine's Login, Register and api tests), then the Vite build
+# backend/PostgresStore.test.js is left out of this run (see backend/package.json "jest"):
+# it needs a live PostgreSQL database, and the assignment says such a test is not a unit test.
 
 name: CI
 
@@ -9,40 +11,38 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
-  backend-tests:
-    name: Backend unit tests
+  backend:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
-      - run: npm ci
-      # Mock data only, so the tests never touch a real Microsoft 365 tenant
-      - run: npx jest tests --verbose
+          node-version: 20
+      - name: Install
+        run: npm ci
+      - name: Unit tests
+        run: npm test -- --verbose
         env:
           USE_MOCK_DATA: "true"
 
-  frontend-build:
-    name: Frontend build
+  frontend:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend/Microsoft-365
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/Microsoft-365/package-lock.json
-      - run: npm ci
-      - run: npm run build
+          node-version: 20
+      - name: Install
+        run: npm ci
+      - name: Unit tests
+        run: npm test -- --verbose
+      - name: Build
+        run: npm run build
